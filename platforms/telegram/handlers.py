@@ -90,7 +90,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await calendar_link(update, context)
         return
 
-    if update.effective_chat.type != "private" and not await check_access(update, context):
+    if update.effective_chat.type != "private" and not await check_access(
+        update, context
+    ):
         return
 
     if update.effective_chat.type == "private":
@@ -98,17 +100,33 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             update,
             context,
             text="Создай игру через веб-интерфейс или получи персональную iCal ссылку.",
-            reply_markup=InlineKeyboardMarkup([
-                [InlineKeyboardButton(
-                    "Создать игру", web_app=WebAppInfo(url=f"{settings.app_base_url.rstrip('/')}/app")
-                )],
-                [InlineKeyboardButton(
-                    "Список игр", web_app=WebAppInfo(url=f"{settings.app_base_url.rstrip('/')}/games")
-                )],
-            ]),
+            reply_markup=InlineKeyboardMarkup(
+                [
+                    [
+                        InlineKeyboardButton(
+                            "Создать игру",
+                            web_app=WebAppInfo(
+                                url=f"{settings.app_base_url.rstrip('/')}/app"
+                            ),
+                        )
+                    ],
+                    [
+                        InlineKeyboardButton(
+                            "Список игр",
+                            web_app=WebAppInfo(
+                                url=f"{settings.app_base_url.rstrip('/')}/games"
+                            ),
+                        )
+                    ],
+                ]
+            ),
         )
     else:
-        await send_notice(update, context, text="Бот запущен. Команда /calendar_link создаст персональную iCal ссылку.")
+        await send_notice(
+            update,
+            context,
+            text="Бот запущен. Команда /calendar_link создаст персональную iCal ссылку.",
+        )
 
 
 async def calendar_link(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -171,7 +189,9 @@ async def new_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         date_time = parse_game_datetime(context.args.pop(0))
     except Exception:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             parse_mode=ParseMode.MARKDOWN,
@@ -201,7 +221,9 @@ async def new_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     time_arg = arg
                     break
                 except Exception:
-                    await send_notice(update, context,
+                    await send_notice(
+                        update,
+                        context,
                         chat_id=update.effective_chat.id,
                         reply_to_message_id=update.message.id,
                         parse_mode=ParseMode.MARKDOWN,
@@ -212,7 +234,9 @@ async def new_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if time_arg:
             context.args.remove(time_arg)
         else:
-            await send_notice(update, context,
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 parse_mode=ParseMode.MARKDOWN,
@@ -294,7 +318,9 @@ async def list_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
         }
 
     if not games:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Список игр пуст!",
@@ -304,11 +330,11 @@ async def list_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for game in games:
         game_text = f"{format_game_datetime_range(game.starts_at, game.duration_minutes)} {game.description or ''}".strip()
         publication = publications.get(game.id)
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
-            reply_to_message_id=int(publication.message_id)
-            if publication
-            else None,
+            reply_to_message_id=int(publication.message_id) if publication else None,
             text=game_text,
         )
 
@@ -319,7 +345,9 @@ async def delete_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if not update.message.reply_to_message:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Нужно ответить на сообщение с игрой!",
@@ -349,7 +377,9 @@ async def delete_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
             source_message_id=str(update.message.reply_to_message.message_id),
         )
         if game is None:
-            await send_notice(update, context,
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Игра не найдена!",
@@ -357,7 +387,9 @@ async def delete_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
 
         if account.id != game.author_account_id:
-            await send_notice(update, context,
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Удалять может только автор!",
@@ -370,7 +402,9 @@ async def delete_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
     with SessionLocal() as session:
         service = GameService(session)
         service.delete_game(service.get_game(game_id=game_id))
-    await send_notice(update, context,
+    await send_notice(
+        update,
+        context,
         chat_id=update.effective_chat.id,
         reply_to_message_id=update.message.id,
         text="Игра удалена!",
@@ -385,14 +419,18 @@ async def mynameis(update: Update, context: ContextTypes.DEFAULT_TYPE):
     new_name = " ".join(context.args)
 
     if not new_name.strip():
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Пожалуйста, введите новое имя!",
         )
         return
 
-    await send_notice(update, context,
+    await send_notice(
+        update,
+        context,
         chat_id=update.effective_chat.id,
         reply_to_message_id=update.message.id,
         text=f"Какой ты нахуй {new_name}?, ты  же {update.effective_user.full_name}, не позорься!",
@@ -431,8 +469,12 @@ async def _update_game_and_refresh_message(
         if game is None:
             return
 
-        if not await _can_edit_game(update, context, account.id, game.author_account_id):
-            await send_notice(update, context,
+        if not await _can_edit_game(
+            update, context, account.id, game.author_account_id
+        ):
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Редактировать может только автор или админ чата!",
@@ -441,7 +483,9 @@ async def _update_game_and_refresh_message(
 
         game = game_service.update_game_settings(game, **update_fields)
 
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text=success_message,
@@ -465,7 +509,9 @@ async def set_price(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if not context.args:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Не указана цена игры!",
@@ -475,7 +521,9 @@ async def set_price(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         price = int(context.args[0])
     except Exception:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Неверный формат цены! Введите число.",
@@ -483,7 +531,9 @@ async def set_price(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if price <= 0:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Неверный формат цены! Введите число больше 0.",
@@ -504,7 +554,9 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if not context.args:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Не указан временной диапазон!",
@@ -512,7 +564,9 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     if not update.message.reply_to_message:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Нужно ответить на сообщение с игрой!",
@@ -523,7 +577,9 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         time_range = context.args[0]
         parse_time_range(time_range)
     except Exception:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Неверный формат времени! Используй диапазон вида 19:00-20:30.",
@@ -553,15 +609,21 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
             source_message_id=str(update.message.reply_to_message.message_id),
         )
         if game is None:
-            await send_notice(update, context,
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Игра не найдена!",
             )
             return
 
-        if not await _can_edit_game(update, context, account.id, game.author_account_id):
-            await send_notice(update, context,
+        if not await _can_edit_game(
+            update, context, account.id, game.author_account_id
+        ):
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Редактировать может только автор или админ чата!",
@@ -571,7 +633,9 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
         try:
             starts_at, duration_minutes = apply_time_range(game.starts_at, time_range)
         except Exception:
-            await send_notice(update, context,
+            await send_notice(
+                update,
+                context,
                 chat_id=update.effective_chat.id,
                 reply_to_message_id=update.message.id,
                 text="Неверный формат времени! Используй диапазон вида 19:00-20:30.",
@@ -584,7 +648,9 @@ async def set_time(update: Update, context: ContextTypes.DEFAULT_TYPE):
             duration_minutes=duration_minutes,
         )
 
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Время игры обновлено!",
@@ -608,7 +674,9 @@ async def set_max_players_count(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     if not context.args:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Не указана цена игры!",
@@ -618,7 +686,9 @@ async def set_max_players_count(update: Update, context: ContextTypes.DEFAULT_TY
     try:
         count = int(context.args[0])
     except Exception:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Неверный формат кол-ва! Введите число.",
@@ -626,7 +696,9 @@ async def set_max_players_count(update: Update, context: ContextTypes.DEFAULT_TY
         return
 
     if count <= 0:
-        await send_notice(update, context,
+        await send_notice(
+            update,
+            context,
             chat_id=update.effective_chat.id,
             reply_to_message_id=update.message.id,
             text="Неверный формат кол-ва! Введите число больше 0.",
@@ -682,6 +754,20 @@ async def buttons(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         if game is None:
             await query.answer()
             return
+
+        if query.data == "i":
+            game_created_at = game.created_at
+            if game_created_at.tzinfo is None:
+                game_created_at = game_created_at.replace(tzinfo=settings.timezone)
+            elapsed_since_creation = (
+                datetime.now(tz=settings.timezone) - game_created_at
+            ).total_seconds()
+            if elapsed_since_creation < 0.5:
+                await query.answer(
+                    text="Читер! Люди не умеют так быстро жать на кнопки!",
+                    show_alert=True,
+                )
+                return
 
         if query.data in {"i", "not_sure"}:
             changed = game_service.set_main_status(

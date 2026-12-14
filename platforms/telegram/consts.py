@@ -10,7 +10,7 @@ TYPE_TEXT_ADD = {
 REPLY_MARKUP = InlineKeyboardMarkup(
     [
         [
-            InlineKeyboardButton("Я играю", callback_data="i"),
+            InlineKeyboardButton("Я играю!", callback_data="i"),
             InlineKeyboardButton("+1 от меня", callback_data="i+1"),
             InlineKeyboardButton("-1 от меня", callback_data="i-1"),
         ],
